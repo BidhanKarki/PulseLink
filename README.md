@@ -4,6 +4,8 @@ PulseLink is a dual-microcontroller embedded system that acquires physiological 
 
 Developed by a three-person team for EECS 373: Introduction to Embedded Systems at the University of Michigan and demonstrated at the end-of-semester design expo.
 
+<img width="3628" height="1760" alt="Main" src="https://github.com/user-attachments/assets/7eb0ad8c-cb67-4e1e-86cd-5cbdb1b8641d" />
+
 ## Hardware
 
 Board B runs the same firmware with its own sensor and outputs. The LED strip connects to
