@@ -1,11 +1,8 @@
 # PulseLink
 
-EECS 373 project on the Infineon **XMC4700 Relax Kit**. Each kit reads heart rate from a
-MAX30102 pulse sensor and plays it back at the measured BPM as a heartbeat sound (over
-looping background music), a vibration, a pumping servo, a fading LED, and an animated
-LCD dashboard. Two kits, one per person, share their readings over a UART link. Board A
-also drives an APA102 / SK9822 LED strip that shows both heartbeats flowing toward a
-central orb whose color depends on both people's BPMs.
+PulseLink is a dual-microcontroller embedded system that acquires physiological sensor data and coordinates real-time audio, visual, and electromechanical outputs across two wirelessly connected stations.
+
+Developed by a three-person team for EECS 373: Introduction to Embedded Systems at the University of Michigan and demonstrated at the end-of-semester design expo.
 
 ## Hardware
 
@@ -96,10 +93,13 @@ The link runs at 115200 8N1 and sends one ASCII line per message:
 | `S,<finger>,<bpm>` | Every 200 ms | `finger` is 0 or 1; `bpm` is 0 until a rate is known |
 | `B,<bpm>` | On every local beat | One heartbeat at the given rate |
 
-Board A uses board B's messages to drive side B of the strip. If nothing arrives for
-1 s, it treats board B as having no finger. Board B prints board A's messages but
-otherwise ignores them. With only one board, side B and the orb stay dark; there is no
-single-board demo mode.
+Both boards use received heartbeat messages to trigger audio playback
+and haptic feedback, allowing each person to hear and feel the other
+person's heartbeat. Board A additionally uses board B's messages to
+drive side B of the LED strip.
+
+If no messages arrive for 1 s, the receiving board clears its remote
+sensor state. With only one board, side B and the orb stay dark.
 
 ## Building and flashing
 
@@ -160,14 +160,27 @@ The outputs follow the measured BPM like a metronome rather than firing on raw d
 beats: each frame adds the BPM to a counter, and a beat fires each time the counter
 reaches 3000 (frames per minute). On each beat:
 
-- **Audio** mixes the heartbeat sound into the background music.
-- **Haptics:** the DRV2605L plays a click on the coin motor.
-- **Servo** contracts (1200 µs pulse) for 160 ms, then returns to rest (1700 µs).
-- **External LED** jumps to full brightness and fades out over 250 ms; onboard LED2
-  blinks for 150 ms.
-- **LCD** heart turns coral and the BPM updates; the heart dims again after 180 ms.
-- **UART link** sends `B,<bpm>` to the other board. On board A the beat also starts a
-  pulse on side A of the LED strip.
+### Local heartbeat events
+
+- **Servo:** Contracts (1200 µs pulse) for 160 ms, then returns to
+  rest (1700 µs).
+- **External LED:** Jumps to full brightness and fades out over
+  250 ms; onboard LED2 blinks for 150 ms.
+- **LCD:** Heart turns coral and the BPM updates; the heart dims
+  again after 180 ms.
+- **UART link:** Sends `B,<bpm>` to the other board. On board A,
+  the beat also starts a pulse on side A of the LED strip.
+
+### Remote heartbeat events
+
+- **Audio:** Mixes the received heartbeat sound into the
+  continuously playing background music.
+- **Haptics:** The DRV2605L triggers a click on the vibration motor.
+- **LED strip:** On board A, the received beat starts a pulse
+  on side B of the LED strip.
+
+This separation allows each person to visualize their own heartbeat
+while hearing and feeling the other person's heartbeat.
 
 When the finger is removed, the servo returns to rest, the LEDs turn off, and the LCD
 goes back to its "place finger" screen. The servo, LED, and strip timing use the
@@ -263,7 +276,6 @@ drv2605.c/.h            DRV2605L haptic driver: plays a click on every beat
 ili9488_heartbeat.c/.h  LCD instructions, dashboard, and PPG waveform
 tools/                  Python scripts that generate the audio headers
 XMC-i2c/                Blocking I2C read/write helpers (EECS373/XMC-i2c, MIT license)
-experiments/            Standalone test programs, excluded from the build by .cyignore
 bsps/TARGET_APP_KIT_XMC47_RELAX_V1/
   config/design.modus   Peripheral, pin, and clock configuration
 Makefile                ModusToolbox build settings
