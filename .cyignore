@@ -1,0 +1,12 @@
+# Documentation
+images
+
+# Exports, Project settings
+.mtbLaunchConfigs
+.settings
+.vscode
+
+templates/
+
+# Standalone experiments, each with its own main()
+experiments
